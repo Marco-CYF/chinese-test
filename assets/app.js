@@ -124,7 +124,7 @@ function vHome(){
   ${body}
   <div class="card grid3"><div class="stat"><b>${tot}</b><span>累計作答</span></div><div class="stat"><b>${tot?Math.round(cor/tot*100)+'%':'–'}</b><span>正確率</span></div><div class="stat"><b>${Object.keys(S.wrong).length}</b><span>錯題待清</span></div></div>
   <div class="card"><div class="row"><div class="grow">日程完成度</div><div class="muted">${done}/${passed} 天</div></div><div class="bar" style="margin-top:6px"><i style="width:${passed?done/passed*100:0}%"></i></div></div>
-  <div class="grid2"><a class="btn" href="#/lore">🎴 文言圖鑑</a><a class="btn" href="#/cards">🃏 圖卡</a></div>`;
+  <div class="grid2"><a class="btn" href="#/lore">🎴 文言圖鑑</a><a class="btn" href="#/maps">🧠 圖解口訣</a></div>`;
 }
 /* ---------- 頁面:日程 ---------- */
 function vPlan(){
@@ -136,15 +136,15 @@ function vPlan(){
 }
 function vDay(d){const day=dayOf(d);return top('當日任務','',true)+(day?dayCard(day):'<div class="card">找不到這一天。</div>')}
 /* ---------- 頁面:學習 ---------- */
-const seg=on=>`<div class="seg"><a href="#/learn" class="${on==='u'?'on':''}">單元重點</a><a href="#/lore" class="${on==='a'?'on':''}">作者圖鑑</a><a href="#/texts" class="${on==='t'?'on':''}">選文懶人包</a></div>`;
+const seg=on=>`<div class="seg"><a href="#/learn" class="${on==='u'?'on':''}">單元重點</a><a href="#/maps" class="${on==='m'?'on':''}">圖解口訣</a><a href="#/lore" class="${on==='a'?'on':''}">作者圖鑑</a><a href="#/texts" class="${on==='t'?'on':''}">選文懶人包</a></div>`;
 function vLearn(){
-  return top('學習','12 個單元・先讀重點再練習')+seg('u')+`<div class="card">${UNITS.map(u=>{const s=unitStat(u.id);
+  return top('學習','先讀重點,再看圖解,最後練習')+seg('u')+`<div class="card">${UNITS.map(u=>{const s=unitStat(u.id);
    return `<a class="item" href="#/unit/${u.id}"><span class="ico">${u.icon}</span><span class="grow"><b>${esc(u.name)}</b><div class="bar ${s.r!==null&&s.r<60?'red':''}" style="margin-top:4px"><i style="width:${s.r||0}%"></i></div></span><span class="muted">${s.r===null?'未練習':s.r+'%'}</span><span class="chev">›</span></a>`}).join('')}</div>`;
 }
 function vUnit(id){
   const u=UMAP[id];if(!u)return vLearn();const n=QS.filter(q=>q.u===id).length,cn=CARDS.filter(c=>c.u===id).length;
   return top(u.icon+' '+u.name,`題庫 ${n} 題・圖卡 ${cn} 張`,true)+
-  `<div class="card notes">${u.notes.map(s=>`<h3>${esc(s[0])}</h3><ul>${s[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
+  `${u.k?`<div class="hook">💡 一句口訣:${esc(u.k)}</div>`:''}<div class="card notes">${u.notes.map(s=>`<h3>${esc(s[0])}</h3><ul>${s[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>
   ${id==='u11'?'<a class="btn block" href="#/lore" style="margin-bottom:10px">🎴 看不懂背景?打開文言圖鑑</a>':''}
   <div class="grid2"><button class="btn pri" data-act="go" data-go="unit:${id}">練習 10 題</button><a class="btn" href="#/cards/${id}">圖卡</a></div>`;
 }
@@ -179,6 +179,7 @@ function vText(id){
    <h3>🕰️ 當時發生什麼事</h3><p style="margin:4px 0 10px">${esc(t.bg)}</p>
    <h3>🎯 主旨</h3><p style="margin:4px 0 10px">${esc(t.theme)}</p>
    <h3>📌 考點</h3><ul class="list">${t.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+   ${window.KWREL?window.KWREL(id):''}
    <div class="hook">💡 記憶點:${esc(t.hook)}</div>
    ${a?`<a class="item" href="#/author/${a.id}"><span style="width:52px;flex:none;border-radius:10px;overflow:hidden">${avatar(a.av)}</span><span class="grow"><b>作者:${esc(a.name)}</b><div class="muted">${esc(a.persona)}</div></span><span class="chev">›</span></a>`:''}
   </div><div class="grid2"><button class="btn ${S.lore[id]?'':'pri'}" data-act="collect" data-id="${id}">${S.lore[id]?'✅ 已讀':'我讀懂了'}</button><button class="btn" data-act="go" data-go="unit:u11">文言練習</button></div>`;
@@ -285,8 +286,8 @@ function render(){
   const h=(location.hash||'#/home').slice(2).split('/'),r=h[0]||'home',a=h[1];
   const V={home:vHome,plan:vPlan,day:()=>vDay(a),learn:vLearn,unit:()=>vUnit(a),lore:vLore,author:()=>vAuthor(a),texts:vTexts,text:()=>vText(a),practice:vPractice,quiz:vQuiz,cards:()=>vCards(a),me:vMe};
   if(r!=='cards')F=null;
-  app.innerHTML=(V[r]||vHome)();
-  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me'}[r]||'home';
+  app.innerHTML=(V[r]||(window.KWV&&window.KWV[r]&&(()=>window.KWV[r](a,{top,seg,esc})))||vHome)();
+  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me',maps:'learn'}[r]||'home';
   document.querySelectorAll('#tab a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
   $('#tab').style.display=(r==='quiz'&&Z&&!Z.done)?'none':'flex';
   if(Z&&Z.end&&!Z.done)tick();
