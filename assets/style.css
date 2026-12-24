@@ -74,3 +74,19 @@ nav.tab a{flex:1;max-width:140px;text-align:center;text-decoration:none;color:va
 nav.tab a span{display:block;font-size:1.35rem}nav.tab a.on{color:var(--red);font-weight:700}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:.9rem;z-index:20;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}
 table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--sub);font-weight:600;font-size:.8rem;white-space:nowrap}
+
+/* 圖解口訣 */
+.seg a{font-size:.86rem;padding:7px 2px}.seg2{background:none;padding:0;gap:6px}.seg2 a{background:var(--soft);border-radius:99px}.seg2 a.on{background:var(--red);color:#fff}
+.sec{margin:16px 4px 8px}.mn .big{font:700 1.35rem/1.45 "Noto Serif TC","Songti TC",serif;color:var(--red);margin:2px 0 6px}
+.notes li{margin:7px 0;line-height:1.7}
+.gmap{width:100%;height:auto;display:block;margin-top:8px}.gband{fill:var(--soft)}.gbt{font-size:12px;fill:var(--sub);font-weight:700}
+.gline{stroke:var(--sub);stroke-width:2}.glb{fill:var(--card);stroke:var(--line)}.glt{font-size:11px;fill:var(--ink)}
+.gring{fill:none;stroke:var(--card);stroke-width:3}.gname{font:700 13px "Noto Serif TC","Songti TC",serif;fill:var(--ink)}.gnote{margin:8px 0 0;font-size:.93rem}
+.tl{border-left:3px solid var(--gold);margin:10px 0 0 6px;padding-left:16px}.tli{position:relative;padding:0 0 18px}.tli:before{content:"";position:absolute;left:-24px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--red);border:2px solid var(--card)}
+.tli h3{color:var(--red)}.faces{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.face{display:flex;flex-direction:column;align-items:center;width:54px;text-decoration:none;color:var(--ink);font-size:.75rem;flex:none}.face svg{width:48px;height:48px;border-radius:50%}
+.ev{display:flex;gap:12px;align-items:center}.step{background:var(--soft);border-radius:10px;padding:6px 10px;font-size:.78rem;color:var(--sub)}.step b{display:block;font-size:.95rem;color:var(--ink);font-weight:600}
+.step.bad{border-left:4px solid var(--red)}.step.good{border-left:4px solid var(--green)}.arrow{text-align:center;color:var(--sub);line-height:1.1}
+.rel{margin:6px 0 10px}.relrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed var(--line)}.relrow:first-child{border-top:0}
+.who{background:var(--blue);color:#fff;border-radius:9px;padding:4px 9px;font-size:.88rem;flex:none;max-width:38%}.act{flex:1;text-align:center;font-size:.86rem;color:var(--sub);border-bottom:2px solid var(--line);padding-bottom:2px}
+.gname{paint-order:stroke;stroke:var(--card);stroke-width:4px}
