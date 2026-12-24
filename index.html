@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b5352c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="國文116">
+<title>116 會考國文總複習</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="app"><p class="muted center">載入中…</p></div>
+<nav class="tab" id="tab">
+  <a href="#/home" data-t="home"><span>🏠</span>今日</a>
+  <a href="#/plan" data-t="plan"><span>🗓️</span>日程</a>
+  <a href="#/learn" data-t="learn"><span>📖</span>學習</a>
+  <a href="#/practice" data-t="practice"><span>✏️</span>練習</a>
+  <a href="#/me" data-t="me"><span>👤</span>我的</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="data/units.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="data/lore.js"></script>
+<script src="data/schedule.js"></script>
+<script src="assets/avatar.js"></script>
+<script src="assets/app.js"></script>
+<script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>教師後台|116 會考國文</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+#app{max-width:1080px;padding-bottom:40px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
+.scroll{overflow-x:auto}.spark{display:flex;align-items:flex-end;gap:3px;height:70px}.spark i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:2px}
+.low{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><div class="seal">師</div><div><h1>教師後台</h1><small>學生答題狀況・資料來自您自己的 Google 試算表</small></div></div>
+  <div class="card">
+    <div class="cols">
+      <div><label>後台網址(Apps Script 網頁應用程式網址)</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div><label>管理密鑰 ADMIN_KEY(只存在這個分頁,不會寫進網站)</label><input id="key" type="password" autocomplete="off"></div>
+    </div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">
+      <select id="range" style="width:auto"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="0">全部</option></select>
+      <button class="btn pri" id="load">載入資料</button>
+      <button class="btn" id="demo">看示範資料</button>
+      <button class="btn" id="csv" disabled>匯出 CSV</button>
+      <span class="muted" id="msg"></span>
+    </div>
+  </div>
+  <div id="out"></div>
+</div>
+<script src="config.js"></script>
+<script src="data/units.js"></script>
+<script src="data/questions.js"></script>
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const UM=Object.fromEntries(UNITS.map(u=>[u.id,u])),QM=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const MODE={daily:'每日',wrong:'錯題',unit:'單元',test:'週測',mock:'模擬',diag:'診斷'};
+let ROWS=[],cls='',sel=null;
+$('#url').value=CONFIG.API_URL||'';
+const day=t=>{const d=new Date(t);return isNaN(d)?String(t).slice(0,10):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pct=(c,n)=>n?Math.round(c/n*100):0;
+// 列 → 物件
+const obj=r=>({t:r[0],sid:r[1],c:r[2],s:r[3],n:r[4],v:r[5],m:r[6],u:r[7],q:r[8],ok:+r[9]===1,p:+r[10],ms:+r[11],ss:r[12],d:day(r[0]),k:(r[2]&&r[3])?r[2]+'#'+r[3]:r[1]});
+
+$('#load').onclick=async()=>{
+  const url=$('#url').value.trim(),key=$('#key').value;if(!url||!key){$('#msg').textContent='請填網址與密鑰';return}
+  $('#msg').textContent='載入中…';const n=+$('#range').value;
+  const since=n?new Date(Date.now()-n*864e5).toISOString():'';
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report',key,since})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error==='bad key'?'密鑰不正確':j.error);
+    ROWS=j.rows.map(obj);$('#msg').textContent='共 '+ROWS.length+' 筆作答';sel=null;cls='';draw();
+  }catch(e){$('#msg').textContent='失敗:'+e.message}
+};
+$('#demo').onclick=()=>{ // 假資料,只在瀏覽器產生,用來預覽畫面
+  const names=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸','子','丑','寅','卯','辰','巳','午','未'],rows=[];
+  names.forEach((nm,i)=>{const skill=.45+((i*37)%50)/100,c=i<10?'901':'902',s=String(i%10+1);
+    for(let d=13;d>=0;d--){if((i+d)%4===0)continue;const base=Date.now()-d*864e5;
+      for(let k=0;k<10;k++){const q=QUESTIONS[(i*7+d*13+k*5)%QUESTIONS.length],hard=(q.id.charCodeAt(2)+q.id.charCodeAt(5))%5/12;
+        const ok=((i*31+d*17+k*7)%100)/100<skill-hard+.15;rows.push([new Date(base+k*40000).toISOString(),'demo'+i,c,s,'學生'+nm,['康軒','翰林','南一'][i%3],'daily',q.u,q.id,ok?1:0,ok?q.a:(q.a+1+k%3)%4,8000+k*900,'s'+i+d]);}}});
+  ROWS=rows.map(obj);$('#msg').textContent='示範資料(非真實學生)';sel=null;cls='';draw();
+};
+$('#csv').onclick=()=>{
+  const head=['作答時間','班級','座號','姓名','版本','模式','單元','題號','答對','題幹'];
+  const line=a=>a.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',');
+  const body=view().map(r=>line([r.t,r.c,r.s,r.n,r.v,MODE[r.m]||r.m,(UM[r.u]||{}).name||r.u,r.q,r.ok?1:0,(QM[r.q]||{}).q||'']));
+  const b=new Blob(['\ufeff'+line(head)+'\n'+body.join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='國文116作答紀錄.csv';a.click();
+};
+const view=()=>cls?ROWS.filter(r=>r.c===cls):ROWS;
+function draw(){
+  $('#csv').disabled=!ROWS.length;const R=view(),o=$('#out');
+  if(!ROWS.length){o.innerHTML='<div class="card muted">這段期間沒有資料。</div>';return}
+  const today=day(new Date()),classes=[...new Set(ROWS.map(r=>r.c).filter(Boolean))].sort();
+  // 學生彙整
+  const st={};R.forEach(r=>{const s=st[r.k]||(st[r.k]={k:r.k,c:r.c,s:r.s,n:r.n,v:r.v,tot:0,ok:0,days:new Set(),last:'',u:{}});
+    s.tot++;if(r.ok)s.ok++;s.days.add(r.d);if(r.t>s.last){s.last=r.t;s.n=r.n||s.n;s.v=r.v||s.v}
+    const u=s.u[r.u]||(s.u[r.u]={n:0,c:0});u.n++;if(r.ok)u.c++});
+  const S=Object.values(st).sort((a,b)=>(a.c+'').localeCompare(b.c+'')||(+a.s||0)-(+b.s||0));
+  const wk=new Date(Date.now()-6*864e5),wk0=day(wk);
+  S.forEach(s=>{s.d7=[...s.days].filter(d=>d>=wk0).length;const w=Object.entries(s.u).filter(x=>x[1].n>=3).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n)[0];s.weak=w?w[0]:''});
+  // 單元
+  const U={};R.forEach(r=>{const u=U[r.u]||(U[r.u]={n:0,c:0});u.n++;if(r.ok)u.c++});
+  // 題目
+  const Q={};R.forEach(r=>{const q=Q[r.q]||(Q[r.q]={n:0,c:0,p:{}});q.n++;if(r.ok)q.c++;else q.p[r.p]=(q.p[r.p]||0)+1});
+  const hard=Object.entries(Q).filter(x=>x[1].n>=5&&QM[x[0]]).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).slice(0,15);
+  // 每日
+  const D={};R.forEach(r=>D[r.d]=(D[r.d]||0)+1);const ds=[];for(let i=13;i>=0;i--)ds.push(day(new Date(Date.now()-i*864e5)));const mx=Math.max(1,...ds.map(d=>D[d]||0));
+  const tot=R.length,ok=R.filter(r=>r.ok).length,act=new Set(R.filter(r=>r.d===today).map(r=>r.k)).size;
+  const quiet=S.filter(s=>s.d7<=1).length;
+  o.innerHTML=
+  `<div class="card row" style="flex-wrap:wrap"><b>班級</b><select id="cls" style="width:auto"><option value="">全部</option>${classes.map(c=>`<option ${c===cls?'selected':''}>${esc(c)}</option>`).join('')}</select><span class="muted">點學生列可看個人明細</span></div>
+  <div class="tiles">
+   <div class="card stat"><b>${S.length}</b><span>學生數</span></div><div class="card stat"><b>${tot}</b><span>作答題數</span></div>
+   <div class="card stat"><b>${pct(ok,tot)}%</b><span>整體正確率</span></div><div class="card stat"><b>${act}</b><span>今日有作答</span></div>
+   <div class="card stat"><b class="${quiet?'low':''}">${quiet}</b><span>近 7 日 ≤1 天作答</span></div></div>
+  <div class="cols">
+   <div class="card"><h3>各單元正確率</h3>${UNITS.filter(u=>U[u.id]).map(u=>{const x=U[u.id],p=pct(x.c,x.n);return `<div class="row" style="margin-top:8px"><span style="width:9em;flex:none">${u.icon} ${esc(u.name)}</span><div class="bar grow ${p<60?'red':''}"><i style="width:${p}%"></i></div><span class="muted" style="width:6em;text-align:right">${p}%(${x.n})</span></div>`}).join('')}</div>
+   <div class="card"><h3>近 14 日作答量</h3><div class="spark" style="margin-top:14px">${ds.map(d=>`<i title="${d}:${D[d]||0} 題" style="height:${(D[d]||0)/mx*100}%"></i>`).join('')}</div><div class="row muted"><span class="grow">${ds[0].slice(5)}</span><span>${ds[13].slice(5)}</span></div></div>
+  </div>
+  <div class="card"><h3>學生一覽</h3><div class="scroll"><table><thead><tr><th>班級</th><th>座號</th><th>姓名</th><th>版本</th><th>作答</th><th>正確率</th><th>近7日天數</th><th>最弱單元</th><th>最後作答</th></tr></thead><tbody>
+   ${S.map(s=>{const p=pct(s.ok,s.tot);return `<tr class="click" data-k="${esc(s.k)}"><td>${esc(s.c)}</td><td>${esc(s.s)}</td><td>${esc(s.n)}</td><td>${esc(s.v)}</td><td>${s.tot}</td><td class="${p<60?'low':''}">${p}%</td><td class="${s.d7<=1?'low':''}">${s.d7}</td><td>${esc((UM[s.weak]||{}).name||'–')}</td><td>${esc(day(s.last))}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div id="detail"></div>
+  <div class="card"><h3>全班易錯題 Top 15(作答 5 次以上)</h3><div class="scroll"><table><thead><tr><th>單元</th><th>題目</th><th>答對率</th><th>最常選錯</th></tr></thead><tbody>
+   ${hard.map(([id,x])=>{const q=QM[id],wp=Object.entries(x.p).sort((a,b)=>b[1]-a[1])[0];return `<tr><td>${esc(UM[q.u].name)}</td><td>${esc(q.q)}<div class="muted">正解:${esc(q.o[q.a])}</div></td><td class="low">${pct(x.c,x.n)}%(${x.n})</td><td>${wp?esc(q.o[wp[0]]||''):'–'}</td></tr>`}).join('')||'<tr><td colspan="4" class="muted">資料還不夠。</td></tr>'}</tbody></table></div></div>`;
+  $('#cls').onchange=e=>{cls=e.target.value;sel=null;draw()};
+  o.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{sel=tr.dataset.k;detail(st[sel]);$('#detail').scrollIntoView({behavior:'smooth'})});
+  if(sel&&st[sel])detail(st[sel]);
+}
+function detail(s){
+  const R=view().filter(r=>r.k===s.k),bad=R.filter(r=>!r.ok&&QM[r.q]).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,20);
+  const M={};R.forEach(r=>M[r.m]=(M[r.m]||0)+1);
+  $('#detail').innerHTML=`<div class="card" style="border:2px solid var(--blue)"><h3>${esc(s.c)} ${esc(s.s)}號 ${esc(s.n)}|個人明細</h3>
+   <div class="muted">作答 ${s.tot} 題・正確率 ${pct(s.ok,s.tot)}%・活躍 ${s.days.size} 天・${Object.entries(M).map(x=>(MODE[x[0]]||x[0])+' '+x[1]).join('、')}</div>
+   ${UNITS.filter(u=>s.u[u.id]).map(u=>{const x=s.u[u.id],p=pct(x.c,x.n);return `<div class="row" style="margin-top:8px"><span style="width:9em;flex:none">${u.icon} ${esc(u.name)}</span><div class="bar grow ${p<60?'red':''}"><i style="width:${p}%"></i></div><span class="muted" style="width:6em;text-align:right">${p}%(${x.n})</span></div>`}).join('')}
+   <h3 style="margin-top:14px">最近答錯的題目</h3><div class="scroll"><table><tbody>${bad.map(r=>{const q=QM[r.q];return `<tr><td style="white-space:nowrap">${esc(r.d.slice(5))}</td><td>${esc(UM[q.u].name)}</td><td>${esc(q.q)}<div class="muted">選了:${esc(q.o[r.p]||'')}|正解:${esc(q.o[q.a])}</div></td></tr>`}).join('')||'<tr><td class="muted">沒有錯題。</td></tr>'}</tbody></table></div></div>`;
+}
+})();
+</script>
+</body>
+</html>
