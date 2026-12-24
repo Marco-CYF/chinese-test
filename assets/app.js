@@ -124,7 +124,7 @@ function vHome(){
   ${body}
   <div class="card grid3"><div class="stat"><b>${tot}</b><span>累計作答</span></div><div class="stat"><b>${tot?Math.round(cor/tot*100)+'%':'–'}</b><span>正確率</span></div><div class="stat"><b>${Object.keys(S.wrong).length}</b><span>錯題待清</span></div></div>
   <div class="card"><div class="row"><div class="grow">日程完成度</div><div class="muted">${done}/${passed} 天</div></div><div class="bar" style="margin-top:6px"><i style="width:${passed?done/passed*100:0}%"></i></div></div>
-  <div class="grid2"><a class="btn" href="#/lore">🎴 文言圖鑑</a><a class="btn" href="#/maps">🧠 圖解口訣</a></div>`;
+  <div class="grid2"><a class="btn" href="#/lore">🎴 文言圖鑑</a><a class="btn" href="#/maps">🧠 國學圖解</a></div>`;
 }
 /* ---------- 頁面:日程 ---------- */
 function vPlan(){
@@ -136,7 +136,7 @@ function vPlan(){
 }
 function vDay(d){const day=dayOf(d);return top('當日任務','',true)+(day?dayCard(day):'<div class="card">找不到這一天。</div>')}
 /* ---------- 頁面:學習 ---------- */
-const seg=on=>`<div class="seg"><a href="#/learn" class="${on==='u'?'on':''}">單元重點</a><a href="#/maps" class="${on==='m'?'on':''}">圖解口訣</a><a href="#/lore" class="${on==='a'?'on':''}">作者圖鑑</a><a href="#/texts" class="${on==='t'?'on':''}">選文懶人包</a></div>`;
+const seg=on=>`<div class="seg"><a href="#/learn" class="${on==='u'?'on':''}">單元重點</a><a href="#/maps" class="${on==='m'?'on':''}">圖解</a><a href="#/lore" class="${on==='a'?'on':''}">作者圖鑑</a><a href="#/texts" class="${on==='t'?'on':''}">各課重點</a></div>`;
 function vLearn(){
   return top('學習','先讀重點,再看圖解,最後練習')+seg('u')+`<div class="card">${UNITS.map(u=>{const s=unitStat(u.id);
    return `<a class="item" href="#/unit/${u.id}"><span class="ico">${u.icon}</span><span class="grow"><b>${esc(u.name)}</b><div class="bar ${s.r!==null&&s.r<60?'red':''}" style="margin-top:4px"><i style="width:${s.r||0}%"></i></div></span><span class="muted">${s.r===null?'未練習':s.r+'%'}</span><span class="chev">›</span></a>`}).join('')}</div>`;
@@ -169,7 +169,7 @@ function vAuthor(id){
 }
 function vTexts(){
   const got=TX.filter(t=>S.lore[t.id]).length;
-  return top('選文懶人包',`已讀 ${got}/${TX.length} 篇`)+seg('t')+`<div class="card">${TX.map(t=>`<a class="item" href="#/text/${t.id}"><span class="ico">${S.lore[t.id]?'✅':'📜'}</span><span class="grow"><b>${esc(t.t)}</b> <span class="pill">${esc(t.g)}</span>${t.ver?` <span class="pill gold">${esc(t.ver)}</span>`:''}<div class="muted">${esc(t.pitch)}</div></span><span class="chev">›</span></a>`).join('')}</div>`;
+  return top('各課重點',`已讀 ${got}/${TX.length} 篇`)+seg('t')+`<div class="card">${TX.map(t=>`<a class="item" href="#/text/${t.id}"><span class="ico">${S.lore[t.id]?'✅':'📜'}</span><span class="grow"><b>${esc(t.t)}</b> <span class="pill">${esc(t.g)}</span>${t.ver?` <span class="pill gold">${esc(t.ver)}</span>`:''}<div class="muted">${esc(t.pitch)}</div></span><span class="chev">›</span></a>`).join('')}</div>`;
 }
 function vText(id){
   const t=TX.find(x=>x.id===id);if(!t)return vTexts();const a=AU.find(x=>x.id===t.a);
