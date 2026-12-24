@@ -110,3 +110,11 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:7px 8px;
 .lian em{font-style:normal;font-size:.7rem;background:#fde9b0;color:var(--red);border-radius:4px;padding:0 4px;margin-bottom:4px}.lian span:last-of-type{outline:2px solid #fde9b0;border-radius:3px;padding:0 2px}.lian u{text-decoration:none;font:400 .7rem/1.3 sans-serif;margin-top:6px;opacity:.95}
 .men{flex:1;max-width:130px;background:var(--soft);border-radius:8px 8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.6rem}.men small{font-size:.74rem;color:var(--sub);line-height:1.4}
 .cg{margin:0 0 12px}.bigchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}.bigchips span{background:var(--red);color:#fff;border-radius:10px;padding:5px 11px;font:700 1rem "Noto Serif TC","Songti TC",serif}.cg:nth-child(even) .bigchips span{background:var(--blue)}
+
+/* 會考常考排行 */
+.examcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border:2px solid var(--gold)}.examcard>span:first-child{font-size:1.7rem}
+.stack{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:10px 0 8px;gap:2px}.stack i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--sub)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.rank{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;flex:none}.rank.top{background:var(--red);color:#fff}
+.exn{text-align:center;flex:none;width:52px}.exn b{font:700 1.3rem "Noto Serif TC",serif;display:block;line-height:1.1}.exn span{font-size:.72rem;color:var(--sub)}
+.exmeta{margin-top:8px;gap:8px;flex-wrap:wrap}.btn.sm{min-height:34px;padding:4px 12px;font-size:.88rem}
