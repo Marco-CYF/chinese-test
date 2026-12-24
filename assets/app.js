@@ -29,7 +29,8 @@ const studiedUnits=()=>{const t=today(),s=new Set();PLAN.days.forEach(d=>{if(d.d
 function dailyList(){
   const n=C.DAILY_COUNT,day=dayOf(today()),used=new Set(),out=[];
   const put=(arr,k)=>{for(const q of arr){if(out.length>=n||k<=0)break;if(!used.has(q.id)){used.add(q.id);out.push(q);k--}}};
-  put(shuffle(dueWrong()),4);
+  put(shuffle(dueWrong()),3);
+  put(pick(pool('u11'),4),2);put(pick(pool('u12'),4),2); // 會考六成是閱讀:每天至少 2 題文言、2 題白話
   if(day&&day.u!=='all')put(pick(pool(day.u),6),3);
   const su=studiedUnits();if(su.length)put(pick(pool(su.join(',')),n),n);
   put(pick(QS,n),n);return shuffle(out);
@@ -122,6 +123,7 @@ function vHome(){
   `<div class="card hero"><div class="row"><div class="grow"><div class="muted">距離 116 年會考</div><div class="num">${left>=0?left:0}<span style="font-size:1rem"> 天</span></div></div>
    <div class="center"><div style="font-size:1.6rem">🔥</div><div><b>${streak()}</b> 天連續</div></div></div></div>
   ${body}
+  <a class="card examcard" href="#/exam"><span>🔥</span><div class="grow"><b>會考常考排行</b><div class="muted">13 年統計:哪種題最多、哪種題大家最常錯</div></div><span class="chev">›</span></a>
   <div class="card grid3"><div class="stat"><b>${tot}</b><span>累計作答</span></div><div class="stat"><b>${tot?Math.round(cor/tot*100)+'%':'–'}</b><span>正確率</span></div><div class="stat"><b>${Object.keys(S.wrong).length}</b><span>錯題待清</span></div></div>
   <div class="card"><div class="row"><div class="grow">日程完成度</div><div class="muted">${done}/${passed} 天</div></div><div class="bar" style="margin-top:6px"><i style="width:${passed?done/passed*100:0}%"></i></div></div>
   <div class="grid2"><a class="btn" href="#/lore">🎴 文言圖鑑</a><a class="btn" href="#/maps">🧠 國學圖解</a></div>`;
@@ -188,14 +190,18 @@ function vText(id){
 function vPractice(){
   const w=Object.keys(S.wrong).length,dw=dueWrong().length;
   return top('練習','選一種方式開始')+
-  `<div class="card"><a class="item" data-act="go" data-go="daily"><span class="ico">☀️</span><span class="grow"><b>每日複習</b><div class="muted">${C.DAILY_COUNT} 題:到期錯題+今日單元+舊單元</div></span><span class="chev">›</span></a>
+  `<div class="card"><a class="item" data-act="go" data-go="daily"><span class="ico">☀️</span><span class="grow"><b>每日複習</b><div class="muted">${C.DAILY_COUNT} 題:到期錯題、文言和白話閱讀各 2 題、今日單元</div></span><span class="chev">›</span></a>
    <a class="item" data-act="go" data-go="wrong"><span class="ico">📕</span><span class="grow"><b>錯題複習</b><div class="muted">共 ${w} 題,今天到期 ${dw} 題・連續答對 2 次才移出</div></span><span class="chev">›</span></a>
    <a class="item" href="#/cards"><span class="ico">🃏</span><span class="grow"><b>圖卡測驗</b><div class="muted">翻卡自評,不熟的會更常出現</div></span><span class="chev">›</span></a>
-   <a class="item" data-act="go" data-go="mock"><span class="ico">⏱️</span><span class="grow"><b>全真模擬</b><div class="muted">${Math.min(C.MOCK_COUNT,QS.length)} 題・${C.MOCK_MINUTES} 分鐘・交卷後才看答案</div></span><span class="chev">›</span></a></div>
+   <a class="item" data-act="go" data-go="mock"><span class="ico">⏱️</span><span class="grow"><b>全真模擬</b><div class="muted">${Math.min(C.MOCK_COUNT,QS.length)} 題・${C.MOCK_MINUTES} 分鐘・照會考比例出題</div></span><span class="chev">›</span></a></div>
+  <a class="card examcard" href="#/exam"><span>🔥</span><div class="grow"><b>會考常考排行</b><div class="muted">照出題頻率挑題型練習</div></div><span class="chev">›</span></a>
   <div class="card"><h3>單元練習</h3><div class="grid2" style="margin-top:8px">${UNITS.map(u=>`<button class="btn" data-act="go" data-go="unit:${u.id}">${u.icon} ${esc(u.name)}</button>`).join('')}</div></div>
   ${w?`<div class="card"><h3>錯題本</h3><ul class="list">${Object.keys(S.wrong).filter(i=>QMAP[i]).slice(0,30).map(i=>`<li><span class="pill">${esc(UMAP[QMAP[i].u].name)}</span> ${esc(QMAP[i].q)}</li>`).join('')}</ul></div>`:''}`;
 }
 /* ---------- 測驗引擎 ---------- */
+// 模擬考照會考比例出題:文言閱讀約 27%、白話閱讀約 37%
+const EXW={u11:.27,u12:.37,u04:.07,u01:.03,u02:.03,u03:.03,u05:.05,u06:.05,u07:.03,u09:.04,u10:.02,u08:.01};
+function examMix(n){const out=[],used=new Set();for(const u in EXW)shuffle(pool(u)).slice(0,Math.round(n*EXW[u])).forEach(q=>{out.push(q);used.add(q.id)});shuffle(QS).forEach(q=>{if(out.length<n&&!used.has(q.id)){out.push(q);used.add(q.id)}});return shuffle(out).slice(0,n)}
 let Z=null,timer=null;
 function start(go,dayKey){
   const [m,arg]=go.split(/:(.*)/);let list,title,instant=true,mins=0;
@@ -204,7 +210,7 @@ function start(go,dayKey){
   else if(m==='unit'){list=shuffle(pick(pool(arg),10));title='單元練習:'+unitName(arg)}
   else if(m==='test'){list=shuffle(pick(pool(arg),C.WEEKLY_COUNT));title='週測:'+unitName(arg)}
   else if(m==='diag'){list=shuffle(UNITS.flatMap(u=>shuffle(pool(u.id)).slice(0,2))).slice(0,20);title='診斷測驗'}
-  else if(m==='mock'){list=shuffle(QS).slice(0,C.MOCK_COUNT);title='全真模擬';instant=false;mins=C.MOCK_MINUTES}
+  else if(m==='mock'){list=examMix(C.MOCK_COUNT);title='全真模擬';instant=false;mins=C.MOCK_MINUTES}
   else return;
   if(!list.length){toast('這個範圍還沒有題目');return}
   Z={mode:m,title,list,i:0,ans:[],instant,sid:rid(),ord:list.map(q=>shuffle(q.o.map((_,i)=>i))),t0:Date.now(),qs:Date.now(),end:mins?Date.now()+mins*6e4:0,dayKey,picked:null};
@@ -287,7 +293,7 @@ function render(){
   const V={home:vHome,plan:vPlan,day:()=>vDay(a),learn:vLearn,unit:()=>vUnit(a),lore:vLore,author:()=>vAuthor(a),texts:vTexts,text:()=>vText(a),practice:vPractice,quiz:vQuiz,cards:()=>vCards(a),me:vMe};
   if(r!=='cards')F=null;
   app.innerHTML=(V[r]||(window.KWV&&window.KWV[r]&&(()=>window.KWV[r](a,{top,seg,esc})))||vHome)();
-  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me',maps:'learn'}[r]||'home';
+  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me',maps:'learn',exam:'practice'}[r]||'home';
   document.querySelectorAll('#tab a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
   $('#tab').style.display=(r==='quiz'&&Z&&!Z.done)?'none':'flex';
   if(Z&&Z.end&&!Z.done)tick();
