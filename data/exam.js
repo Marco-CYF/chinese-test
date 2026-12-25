@@ -1,8 +1,8 @@
 /* 會考常考排行。資料來源:逐點通「題目分布分析」,103~115 年正式會考國文科。
    每列:[題型, 13 年總題數, 全國平均答對率, 對應本站單元, 近三年題數(113,114,115)或 null]
-   ZDT 是逐點通的網址,點「看原題」會連過去;搬家時改這一行。 */
+   「做原題」會進入站內的歷屆試題(107~115 年),依 PC 對應到歷屆試題的分類。 */
 (function(){
-const ZDT='https://s843086.synology.me:7000/';
+const PC={'古文閱讀理解':0,'文言詞義':0,'韻文賞析':0,'韻文閱讀理解':0,'說明文閱讀':1,'文學作品閱讀':1,'議論文閱讀':1,'抒情文理解':1,'多元文本閱讀':1,'圖表判讀':1,'寫作特色分析':1,'修辭辨識':1,'字形字音字義':2,'語詞使用':3,'六書造字':4,'書體碑帖':4,'標點符號':5,'語句邏輯':6,'句型結構':6,'應用文':7};
 const AVG=[['白話閱讀',16.8,'#2f5d7c'],['文言閱讀',12.3,'#b5352c'],['語法修辭',3.4,'#3d7a52'],['詞語成語',3,'#b98a2b'],['語文常識',2.7,'#7a4b6b'],['字音字形',2.5,'#55606b'],['寫作手法',2.2,'#4f7d73'],['素養題組',1.5,'#9a5b1e'],['文言字詞',1.2,'#8a2a22']];
 const ROWS=[
 ['古文閱讀理解',132,53,'u11',[10,9,8]],['說明文閱讀',84,72,'u12',[10,9,13]],['文學作品閱讀',61,71,'u12',[6,5,3]],['議論文閱讀',49,70,'u12',null],
@@ -23,7 +23,7 @@ window.KWV.exam=(tab,H)=>{
   ${rows.map((r,i)=>`<div class="card exrow"><div class="row"><span class="rank ${i<3?'top':''}">${i+1}</span><div class="grow"><b>${esc(r[0])}</b>${EVERY.includes(r[0])?' <span class="pill red">年年考</span>':''}
     <div class="bar ${r[2]<60?'red':'gold'}" style="margin-top:5px"><i style="width:${r[1]/mx*100}%"></i></div></div><div class="exn"><b>${r[1]}</b><span>題</span></div></div>
    <div class="row exmeta"><span class="pill ${r[2]<60?'red':''}">全國答對 ${r[2]}%</span>${r[4]?`<span class="muted">近三年 ${r[4].join('、')} 題</span>`:''}<span class="grow"></span>
-    <button class="btn sm" data-act="go" data-go="unit:${r[3]}">練習</button><a class="btn sm" target="_blank" rel="noopener" href="${ZDT}${encodeURIComponent('按知識點練習')}.html?${encodeURIComponent('科')}=chinese&${encodeURIComponent('節')}=${encodeURIComponent(r[0])}">看原題</a></div></div>`).join('')}
-  <p class="muted center">「看原題」會連到逐點通;本站的練習題是照這些題型另外出的。</p>`;
+    <button class="btn sm" data-act="go" data-go="unit:${r[3]}">練習</button><a class="btn sm pri" href="#/past/c${PC[r[0]]}">做原題</a></div></div>`).join('')}
+  <p class="muted center">「做原題」是 107 到 115 年的會考原題;「練習」是本站照題型另外出的題目。</p>`;
 };
 })();
