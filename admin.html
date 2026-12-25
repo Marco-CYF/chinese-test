@@ -36,11 +36,14 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--soft)}
 <script src="config.js"></script>
 <script src="data/units.js"></script>
 <script src="data/questions.js"></script>
+<script src="data/past.js"></script>
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UM=Object.fromEntries(UNITS.map(u=>[u.id,u])),QM=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
-const MODE={daily:'每日',wrong:'錯題',unit:'單元',test:'週測',mock:'模擬',diag:'診斷'};
+const MODE={daily:'每日',wrong:'錯題',unit:'單元',test:'週測',mock:'模擬',diag:'診斷',past:'歷屆'};
+// 歷屆試題沒有文字題幹,後台以「年度+題號」顯示
+if(window.PAST){const CU=['u11','u12','u01','u04','u07','u06','u06','u10'];for(const y in PAST.y){const d=PAST.y[y];for(let n=1;n<=d.a.length;n++)QM['p'+y+'-'+String(n).padStart(2,'0')]={u:CU[+d.c[n-1]],q:y+' 年會考第 '+n+' 題('+PAST.cats[+d.c[n-1]]+')',o:['A','B','C','D'],a:'ABCD'.indexOf(d.a[n-1])}}}
 let ROWS=[],cls='',sel=null;
 $('#url').value=CONFIG.API_URL||'';
 const day=t=>{const d=new Date(t);return isNaN(d)?String(t).slice(0,10):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
