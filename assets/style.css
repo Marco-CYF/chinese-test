@@ -118,3 +118,12 @@ table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:7px 8px;
 .rank{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;flex:none}.rank.top{background:var(--red);color:#fff}
 .exn{text-align:center;flex:none;width:52px}.exn b{font:700 1.3rem "Noto Serif TC",serif;display:block;line-height:1.1}.exn span{font-size:.72rem;color:var(--sub)}
 .exmeta{margin-top:8px;gap:8px;flex-wrap:wrap}.btn.sm{min-height:34px;padding:4px 12px;font-size:.88rem}
+
+/* 歷屆試題 */
+.pimg{display:block;width:100%;height:auto;background:#fff;border-radius:10px;border:1px solid var(--line);margin:0 0 10px;min-height:40px}
+.pgroup{margin:0 0 10px}.pgroup summary{cursor:pointer;color:var(--blue);font-size:.88rem;padding:4px 2px}
+.abcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 10px;position:sticky;bottom:8px}
+.abcd button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 1.25rem "Noto Serif TC",serif;cursor:pointer;box-shadow:var(--shadow)}
+.abcd button.ok{border-color:var(--green);background:var(--green);color:#fff}.abcd button.no{border-color:var(--red);background:var(--red);color:#fff}
+.ysub{display:block;font-size:.7rem;color:var(--sub);margin-left:4px}
+.pwrap{overflow-x:auto;margin:0 0 10px;border-radius:10px}.pwrap .pimg{margin:0;cursor:zoom-in}.pwrap .pimg.big{width:185%;max-width:none;cursor:zoom-out}.zhint{font-size:.76rem;margin:-4px 2px 8px}
