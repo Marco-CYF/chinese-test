@@ -14,7 +14,7 @@ const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()};
 /* ---------- 狀態 ---------- */
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
-const def=()=>({profile:{sid:rid(),cls:'',seat:'',name:'',ver:'',code:''},hist:{},wrong:{},cards:{},tasks:{},act:{},lore:{},queue:[]});
+const def=()=>({profile:{sid:rid(),cls:'',seat:'',name:'',ver:'',code:''},hist:{},wrong:{},cards:{},tasks:{},act:{},lore:{},past:{},queue:[]});
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.profile)return Object.assign(def(),s)}catch(e){}return def()})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)};
@@ -80,7 +80,7 @@ function tasksOf(day){
     cards:['cards','圖卡 20 張','#/cards'],
     test:['test','週測 '+C.WEEKLY_COUNT+' 題:'+unitName(u),'go:test:'+u],
     mock:['mock',first?'診斷測驗 20 題(綜合)':'全真模擬 '+C.MOCK_COUNT+' 題/'+C.MOCK_MINUTES+' 分鐘',first?'go:diag':'go:mock'],
-    past:['past','紙本或線上完成歷屆試題(心測中心官網可下載)','https://cap.rcpet.edu.tw/'],
+    past:['past','做歷屆試題'+(/(\d{3})\s*年/.test(day.t)?':'+RegExp.$1+' 年整份(站內作答)':''),'#/past'+(/(\d{3})\s*年/.test(day.t)?'/y'+RegExp.$1:'')],
     lore:['lore','文言圖鑑:'+(day.tx||[]).map(id=>(TX.find(t=>t.id===id)||{}).t).join('、'),'#/text/'+((day.tx||[])[0]||'')],
     write:['write','寫作練習一篇(50 分鐘,請交給老師批改)',null]
   };
@@ -194,6 +194,7 @@ function vPractice(){
    <a class="item" data-act="go" data-go="wrong"><span class="ico">📕</span><span class="grow"><b>錯題複習</b><div class="muted">共 ${w} 題,今天到期 ${dw} 題・連續答對 2 次才移出</div></span><span class="chev">›</span></a>
    <a class="item" href="#/cards"><span class="ico">🃏</span><span class="grow"><b>圖卡測驗</b><div class="muted">翻卡自評,不熟的會更常出現</div></span><span class="chev">›</span></a>
    <a class="item" data-act="go" data-go="mock"><span class="ico">⏱️</span><span class="grow"><b>全真模擬</b><div class="muted">${Math.min(C.MOCK_COUNT,QS.length)} 題・${C.MOCK_MINUTES} 分鐘・照會考比例出題</div></span><span class="chev">›</span></a></div>
+  <a class="card examcard" href="#/past"><span>📝</span><div class="grow"><b>歷屆試題</b><div class="muted">107 到 115 年原題,依題型或依年度作答</div></div><span class="chev">›</span></a>
   <a class="card examcard" href="#/exam"><span>🔥</span><div class="grow"><b>會考常考排行</b><div class="muted">照出題頻率挑題型練習</div></div><span class="chev">›</span></a>
   <div class="card"><h3>單元練習</h3><div class="grid2" style="margin-top:8px">${UNITS.map(u=>`<button class="btn" data-act="go" data-go="unit:${u.id}">${u.icon} ${esc(u.name)}</button>`).join('')}</div></div>
   ${w?`<div class="card"><h3>錯題本</h3><ul class="list">${Object.keys(S.wrong).filter(i=>QMAP[i]).slice(0,30).map(i=>`<li><span class="pill">${esc(UMAP[QMAP[i].u].name)}</span> ${esc(QMAP[i].q)}</li>`).join('')}</ul></div>`:''}`;
@@ -293,9 +294,9 @@ function render(){
   const V={home:vHome,plan:vPlan,day:()=>vDay(a),learn:vLearn,unit:()=>vUnit(a),lore:vLore,author:()=>vAuthor(a),texts:vTexts,text:()=>vText(a),practice:vPractice,quiz:vQuiz,cards:()=>vCards(a),me:vMe};
   if(r!=='cards')F=null;
   app.innerHTML=(V[r]||(window.KWV&&window.KWV[r]&&(()=>window.KWV[r](a,{top,seg,esc})))||vHome)();
-  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me',maps:'learn',exam:'practice'}[r]||'home';
+  const tab={home:'home',plan:'plan',day:'plan',learn:'learn',unit:'learn',lore:'learn',author:'learn',texts:'learn',text:'learn',practice:'practice',quiz:'practice',cards:'practice',me:'me',maps:'learn',exam:'practice',past:'practice'}[r]||'home';
   document.querySelectorAll('#tab a').forEach(x=>x.classList.toggle('on',x.dataset.t===tab));
-  $('#tab').style.display=(r==='quiz'&&Z&&!Z.done)?'none':'flex';
+  $('#tab').style.display=((r==='quiz'&&Z&&!Z.done)||(r==='past'&&a==='run'))?'none':'flex';
   if(Z&&Z.end&&!Z.done)tick();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
@@ -324,5 +325,10 @@ app.addEventListener('change',e=>{
   fr.onload=()=>{try{const s=JSON.parse(fr.result);if(!s.profile||!s.hist)throw 0;if(!confirm('匯入會覆蓋這台裝置目前的紀錄,確定嗎?'))return;S=Object.assign(def(),s);save();render();toast('匯入完成')}catch(x){toast('檔案格式不正確')}};
   fr.readAsText(e.target.files[0]);
 });
+// 給歷屆試題模式用的介面
+window.KWAPI={render,toast,flush,pastLog:()=>S.past||(S.past={}),
+  past(id,u,ok,p,ms,ss){const t=today(),P=S.past||(S.past={}),h=P[id]||(P[id]={n:0});h.n++;h.ok=ok?1:0;h.last=t;S.act[t]=(S.act[t]||0)+1;
+    const pr=S.profile;S.queue.push({t:new Date().toISOString(),sid:pr.sid,c:pr.cls,s:pr.seat,n:pr.name,v:pr.ver,m:'past',u:u,q:id,ok:ok?1:0,p:p,ms:ms,ss:ss});save()},
+  done(k){const t=today(),d=dayOf(t);if(d&&tasksOf(d).some(x=>x[0]===k))setDone(t,k,1)}};
 document.title=C.TITLE;render();flush();
 })();
